@@ -1,6 +1,6 @@
 # Affordance-Benchmark
 
-Reproducibility, efficiency and robustness benchmark for six visual affordance models.
+Reproducibility, efficiency and robustness benchmark for six visual affordance models, with a Gradio dashboard, a live demo and a job orchestrator.
 
 ## Models
 
@@ -62,6 +62,23 @@ Generalization was assessed with paired samples:
 | Knife | Pizza cutter |
 | Mug | Teapot |
 | Bowl | Lunchbox |
+
+## Live demo and orchestrator
+
+Besides the offline benchmark, the repository includes a live demo and an orchestrator, both driven from the Gradio dashboard.
+
+- **Live demo:** the dashboard has a Live demo tab. It shows a QR code so the demo can be opened on a phone, where the camera stream is sent to the selected model worker and the predicted affordances are shown in real time.
+- **Orchestrator:** the job manager schedules and tracks the benchmark runs and live sessions, and the launcher starts the model workers, the gateway and the public tunnel.
+
+| File | Role |
+|---|---|
+| `live_start.py` | Launcher: starts the model workers, the cloudflared tunnel and the gateway |
+| `live_gateway.py` | Gateway between the phone/browser clients and the model workers |
+| `live_proto.py` | Message protocol shared by gateway, workers and clients |
+| `job_manager.py` | Orchestrator: job queue and status tracking for benchmark and live runs |
+| `live_camera.html` | Phone page that captures the camera stream |
+| `live_viewer.html` | Viewer page that shows the live predictions |
+| `live_embed.js` | Script to embed the live view in the dashboard |
 
 ## Results
 
