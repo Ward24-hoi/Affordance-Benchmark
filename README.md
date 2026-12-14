@@ -1,6 +1,5 @@
 # Affordance-Benchmark
 
-
 Reproducibility, efficiency and robustness benchmark for six visual affordance models.
 
 ## Models
@@ -13,6 +12,17 @@ Reproducibility, efficiency and robustness benchmark for six visual affordance m
 | OOAL | Label-conditioned grounding | [Reagan1311/OOAL](https://github.com/Reagan1311/OOAL) |
 | UAD | Instruction-conditioned grounding | [TangYihe/unsup-affordance](https://github.com/TangYihe/unsup-affordance) |
 | Afford-X | Instruction-conditioned grounding | [ZhuXMMM/Afford-X](https://github.com/ZhuXMMM/Afford-X) |
+
+## Reproduction sources
+
+| Model | Repository | Commit | Dataset / split | Evaluation protocol |
+|---|---|---|---|---|
+| AffKernel | [anh0001/affkernel](https://github.com/anh0001/affkernel) | `1f01ca89` | IIT-AFF (test, seed 42) | `tools/infer.py` for inference; `tools/train.py --test-only` or `tools/eval.py` for evaluation, with the repository's prescribed dataset protocol and scoring |
+| AffordanceNet | [apicis/aff-seg](https://github.com/apicis/aff-seg) | `2abf898` | UMD part-affordance, unoccluded split (`split_UMD.py`) | `src/demo.py` for inference (SoftMax mask output, `min_size=480`, `max_size=640`); aff-seg-eval toolkit (Jaccard), cross-checked against `assets/results/affnet_UMD_jaccard.csv` |
+| LOCATE | [Reagan1311/LOCATE](https://github.com/Reagan1311/LOCATE) | `8db3d01` | AGD20K, Seen and Unseen | `test.py` with `utils/evaluation.py` (KLD, SIM, NSS); resize 256, crop 224; CAM-based inference |
+| OOAL | [Reagan1311/OOAL](https://github.com/Reagan1311/OOAL) | `b65857c` | AGD20K, Seen and Unseen | `test.py` with `utils/evaluation.py` (KLD, SIM, NSS); input resized to 224 |
+| UAD | [TangYihe/unsup-affordance](https://github.com/TangYihe/unsup-affordance) | `c3cbd60` | AGD20K, Unseen only | `src/eval_agd.py` with `configs/eval_agd.yaml`; standard AGD20K metrics plus NSS-0.5 (ground-truth binarization threshold 0.5) |
+| Afford-X | [ZhuXMMM/Afford-X](https://github.com/ZhuXMMM/Afford-X) | `73c057d` | COCO-Tasks, all 14 categories (`task_1_test.json` to `task_14_test.json`) | `scripts/pronoun/eval_pronoun.sh` (student/pronoun) and `scripts/pronoun/eval_pronoun_mask.sh` (mask-based); box and mask mAP |
 
 ## Evaluation protocol
 
@@ -100,3 +110,7 @@ Generalization was assessed with paired samples:
 ![Relative performance of the six affordance models under blur, brightness, occlusion and scale perturbations](robustness.png)
 
 *Relative performance trajectories of all six affordance models. 100% is the unperturbed condition. AffKernel, AffordanceNet and Afford-X use IoU; LOCATE, OOAL and UAD use SIM, so compare trends rather than absolute values across metrics.*
+
+## License
+
+The code written for this benchmark is released under the [MIT License](LICENSE). This does not cover the third-party models, weights and datasets, which keep their own terms. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
