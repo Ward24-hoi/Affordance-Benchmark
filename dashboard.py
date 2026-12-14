@@ -145,19 +145,19 @@ def official_rows():
 
 
 def computer_rows():
-    gpu="NVIDIA RTX A1000 Laptop GPU"
+    gpu = "NVIDIA RTX A1000 Laptop GPU"
     return [
-        ["AffNet (Aff-seg 2024)",gpu,"FP32","1037 × 1014","43.3","120.1","494","82.1","Model-only","11.3"],
-        ["AffKernel",gpu,"FP32","640 × 640","50.5","145.8","395","125.8","End-to-end","7.9"],
-        ["LOCATE",gpu,"FP32","224 × 224","28.2","-","120","22.0","Model-only","43.3"],
-        ["OOAL",gpu,"FP32","224 × 224","136.0","263.1","2099","151.9","Model-only","6.6"],
-        ["UAD",gpu,"FP32","1274 × 952","46.1","985.6","299","1125.8","End-to-end","0.9"],
-        ["Afford-X",gpu,"FP32","1333 × 749","189.1","709.8","3935","1384.1","Model-only","0.7"],
+        ["AffNet (Aff-seg 2024)", gpu, "FP32", "1037 × 1014", "43.3", "117.4", "493", "75.3", "Model-only", "13.4"],
+        ["AffKernel", gpu, "FP32", "640 × 640", "50.5", "145.8", "395", "85.1", "Model-only", "11.9"],
+        ["LOCATE", gpu, "FP32", "224 × 224", "28.2", "-", "114", "22.4", "Model-only", "45.2"],
+        ["OOAL", gpu, "FP32", "224 × 224", "136.0", "263.1", "2099", "122.5", "Model-only", "8.2"],
+        ["UAD", gpu, "FP32", "1274 × 952", "23.3", "9.8", "191", "15.9", "Model-only", "61.8"],
+        ["Afford-X", gpu, "FP32", "1333 × 749", "189.1", "446.9", "2408", "618.7", "Model-only", "1.6"],
     ]
 
 
 def performance_headers():
-    return ["Model","GPU","Precision","Input size (px)","Total parameters (M)","FLOPs (G)","Peak VRAM (MB)","Median latency (ms)","Latency scope","Mean throughput (images/s)"]
+    return ["Model","GPU","Precision","Total parameters (M)","FLOPs (G)","Peak VRAM (MB)","Median latency (ms)","Latency scope","Mean throughput (images/s)"]
 
 
 def pick_model_options():
