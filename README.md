@@ -1,8 +1,102 @@
 # Affordance-Benchmark
-Each model was reproduced using its official implementation, corresponding configuration, pretrained checkpoint, and prescribed dataset protocol. Each model was executed through a dedicated worker that standardized model loading, inference, evaluation, runtime measurement, logging, result storage, and visualization generation. Reproduction fidelity was assessed by comparing the reproduced results with the values reported by the original authors under the same evaluation protocol. Where comparable metrics were available, the relative difference was calculated as:
-Δ_rel=(M_reproduced-M_reported)/M_reported ·100% (1)
-A reproduction was considered successful when the absolute relative difference remained below the predefined threshold (< 1%). Metrics were reported according to the original evaluation procedure. In addition, failure and success cases were presented and assessed qualitatively. Computational efficiency on the NVIDIA A1000, was evaluated using the selected hardware and execution settings and was measured using 100 images from the Knife Dataset available on Kaggle [15], preceded by a 10-image warm-up. The recorded measurements included the quantities relevant to each model, such as parameter count, computational cost, memory usage, the model-only median latency and mean throughput. 
-Model-only latency measures the pure GPU execution time spent inside the neural network itself, recorded via CUDA events around the outermost model call (forward, test_forward, get_intermediate_layers, or forward_features). It excludes all external pipeline overhead, such as image preprocessing, resizing, post-processing, result storage, and separate text-embedding encoders.
-Robustness was evaluated using controlled perturbations of the input images. The perturbations included blur, brightness variation, occlusion, and scale variation. Each perturbation was applied at multiple predefined severity levels, and performance was compared with an unperturbed baseline using the appropriate, model-specific metric (IoU or SIM). In addition, robustness to scene clutter was assessed by evaluating predefined combinations of mugs, knives, and bowls. For each scene, the model predictions were compared qualitatively with the corresponding input images and annotations to determine whether the presence of additional objects affected the predicted affordances of individual objects.
-Generalization was assessed using paired interpolated and extrapolated samples. Interpolated samples consisted of object categories represented in or closely related to the training distribution, whereas extrapolated samples differed in category, shape, or appearance while retaining a related functional property. The selected pairs consisted of knives and pizza cutters, mugs and teapots, and bowls and lunchboxes. 
 
+
+Reproducibility, efficiency and robustness benchmark for six visual affordance models.
+
+## Models
+
+| Model | Task setting | Official code |
+|---|---|---|
+| AffKernel | Image-only segmentation | [anh0001/affkernel](https://github.com/anh0001/affkernel) |
+| AffordanceNet (Aff-seg, 2024) | Image-only segmentation | [apicis/aff-seg](https://github.com/apicis/aff-seg) |
+| LOCATE | Label-conditioned grounding | [Reagan1311/LOCATE](https://github.com/Reagan1311/LOCATE) |
+| OOAL | Label-conditioned grounding | [Reagan1311/OOAL](https://github.com/Reagan1311/OOAL) |
+| UAD | Instruction-conditioned grounding | [TangYihe/unsup-affordance](https://github.com/TangYihe/unsup-affordance) |
+| Afford-X | Instruction-conditioned grounding | [ZhuXMMM/Afford-X](https://github.com/ZhuXMMM/Afford-X) |
+
+## Evaluation protocol
+
+Each model was reproduced with its official implementation, configuration, pretrained checkpoint and dataset protocol. A dedicated worker per model standardized model loading, inference, evaluation, runtime measurement, logging, result storage and visualization.
+
+### Reproduction fidelity
+
+Reproduced results were compared with the values reported by the original authors under the same evaluation protocol:
+
+```math
+\Delta_{rel} = \frac{M_{reproduced} - M_{reported}}{M_{reported}} \times 100\%
+```
+
+A reproduction was considered successful when |Δrel| < 1%. Success and failure cases were also assessed qualitatively.
+
+### Computational efficiency
+
+Efficiency was measured on an NVIDIA A1000 using 100 images from the [Knife Dataset](https://www.kaggle.com/datasets/shank885/knife-dataset), preceded by a 10-image warm-up.
+
+**Model-only latency** is the pure GPU execution time inside the network, recorded with CUDA events around the outermost model call (`forward`, `test_forward`, `get_intermediate_layers` or `forward_features`). It excludes preprocessing, resizing, post-processing, result storage and separate text-embedding encoders.
+
+### Robustness
+
+Inputs were perturbed with blur, brightness variation, occlusion and scale variation at multiple severity levels. Performance was compared with the unperturbed baseline using the model-specific metric (IoU or SIM).
+
+Robustness to scene clutter was assessed qualitatively on predefined combinations of mugs, knives and bowls, by checking whether additional objects affected the predicted affordances of individual objects.
+
+### Generalization
+
+Generalization was assessed with paired samples:
+
+- **Interpolated:** object categories represented in, or closely related to, the training distribution.
+- **Extrapolated:** objects that differ in category, shape or appearance but keep a related functional property.
+
+| Interpolated | Extrapolated |
+|---|---|
+| Knife | Pizza cutter |
+| Mug | Teapot |
+| Bowl | Lunchbox |
+
+## Results
+
+### Reproduced and reported metrics
+
+| Model | Split | Metric | Paper | Reproduced | Δrel (%) |
+|---|---|---|---:|---:|---:|
+| AffKernel | Test (2,651) | Fβ (β² = 1.0) ↑ | 0.8685 | 0.8663 | -0.3 |
+| AffKernel | Test (2,651) | Fβ (β² = 0.3) ↑ | 0.8582 | 0.8585 | 0.0 |
+| AffordanceNet | Test (14,020) | mIoU ↑ | 0.633 | 0.633 | 0.0 |
+| AffordanceNet | Test (14,020) | Fβ ↑ | Not reported | 0.698 | – |
+| LOCATE | Seen (1,675) | KLD ↓ | 1.226 | 1.226 | 0.0 |
+| LOCATE | Seen (1,675) | SIM ↑ | 0.401 | 0.401 | 0.0 |
+| LOCATE | Seen (1,675) | NSS ↑ | 1.177 | 1.177 | 0.0 |
+| LOCATE | Unseen (540) | KLD ↓ | 1.405 | 1.406 | +0.1 |
+| LOCATE | Unseen (540) | SIM ↑ | 0.372 | 0.372 | 0.0 |
+| LOCATE | Unseen (540) | NSS ↑ | 1.157 | 1.157 | 0.0 |
+| OOAL | Seen (1,675) | KLD ↓ | 0.740 | 0.740 | 0.0 |
+| OOAL | Seen (1,675) | SIM ↑ | 0.577 | 0.577 | 0.0 |
+| OOAL | Seen (1,675) | NSS ↑ | 1.745 | 1.745 | 0.0 |
+| OOAL | Unseen (540) | KLD ↓ | 1.070 | 1.070 | 0.0 |
+| OOAL | Unseen (540) | SIM ↑ | 0.461 | 0.461 | 0.0 |
+| OOAL | Unseen (540) | NSS ↑ | 1.503 | 1.503 | 0.0 |
+| UAD | Unseen (540) | KLD ↓ | 1.878 | 1.878 | 0.0 |
+| UAD | Unseen (540) | SIM ↑ | 0.407 | 0.407 | 0.0 |
+| UAD | Unseen (540) | NSS ↑ | 1.092 | 1.092 | 0.0 |
+| UAD | Unseen (540) | NSS-0.5 ↑ | 2.050 | 2.050 | 0.0 |
+| Afford-X | COCO-task¹ | mAP box@0.5 ↑ | 0.453 | 0.452 | -0.2 |
+| Afford-X | COCO-task¹ | mAP mask@0.5 ↑ | 0.392 | 0.390 | -0.5 |
+
+¹ 9,505 unique images, 12,600 task-image evaluations.
+
+### Computational efficiency
+
+| Model | Total parameters (M) | FLOPs (G) | Peak VRAM (MB) | Median latency (ms) | Mean throughput (images/s) |
+|---|---:|---:|---:|---:|---:|
+| AffKernel | 50.5 | 145.8 | 395 | 85.1 | 11.9 |
+| AffordanceNet (Aff-seg, 2024) | 43.3 | 117.4 | 493 | 75.3 | 13.4 |
+| LOCATE | 28.2 | – | 114 | 22.4 | 45.2 |
+| OOAL | 136.0 | 263.1 | 2099 | 122.5 | 8.2 |
+| UAD | 23.3 | 9.8 | 191 | 15.9 | 61.8 |
+| Afford-X | 189.1 | 446.9 | 2408 | 618.7 | 1.6 |
+
+### Robustness
+
+![Relative performance of the six affordance models under blur, brightness, occlusion and scale perturbations](figures/robustness.png)
+
+*Relative performance trajectories of all six affordance models. 100% is the unperturbed condition. AffKernel, AffordanceNet and Afford-X use IoU; LOCATE, OOAL and UAD use SIM, so compare trends rather than absolute values across metrics.*
