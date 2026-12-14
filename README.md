@@ -130,4 +130,4 @@ Besides the offline benchmark, the repository includes a live demo and an orches
 
 ## License
 
-The code written for this benchmark is released under the [MIT License](LICENSE). This does not cover the third-party models, weights and datasets, which keep their own terms. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+The code written for this benchmark is released under the [MIT License](LICENCE). This does not cover the third-party models, weights and datasets, which keep their own terms. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
