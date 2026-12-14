@@ -69,10 +69,10 @@ Generalization was assessed with paired samples:
 
 | Model | Split | Metric | Paper | Reproduced | Δrel (%) |
 |---|---|---|---:|---:|---:|
-| AffKernel | Test (2,651) | Fβ (β² = 1.0) ↑ | 0.8685 | 0.8663 | -0.3 |
-| AffKernel | Test (2,651) | Fβ (β² = 0.3) ↑ | 0.8582 | 0.8585 | 0.0 |
-| AffordanceNet | Test (14,020) | mIoU ↑ | 0.633 | 0.633 | 0.0 |
-| AffordanceNet | Test (14,020) | Fβ ↑ | Not reported | 0.698 | – |
+| AffKernel | Test (2,651) | Fβ (β² = 1.0) | 0.8685 | 0.8663 | -0.3 |
+| AffKernel | Test (2,651) | Fβ (β² = 0.3) | 0.8582 | 0.8585 | 0.0 |
+| AffordanceNet | Test (14,020) | mIoU | 0.633 | 0.633 | 0.0 |
+| AffordanceNet | Test (14,020) | Fβ | Not reported | 0.698 | – |
 | LOCATE | Seen (1,675) | KLD ↓ | 1.226 | 1.226 | 0.0 |
 | LOCATE | Seen (1,675) | SIM ↑ | 0.401 | 0.401 | 0.0 |
 | LOCATE | Seen (1,675) | NSS ↑ | 1.177 | 1.177 | 0.0 |
@@ -89,8 +89,8 @@ Generalization was assessed with paired samples:
 | UAD | Unseen (540) | SIM ↑ | 0.407 | 0.407 | 0.0 |
 | UAD | Unseen (540) | NSS ↑ | 1.092 | 1.092 | 0.0 |
 | UAD | Unseen (540) | NSS-0.5 ↑ | 2.050 | 2.050 | 0.0 |
-| Afford-X | COCO-task¹ | mAP box@0.5 ↑ | 0.453 | 0.452 | -0.2 |
-| Afford-X | COCO-task¹ | mAP mask@0.5 ↑ | 0.392 | 0.390 | -0.5 |
+| Afford-X | COCO-task¹ | mAP box@0.5 | 0.453 | 0.452 | -0.2 |
+| Afford-X | COCO-task¹ | mAP mask@0.5 | 0.392 | 0.390 | -0.5 |
 
 ¹ 9,505 unique images, 12,600 task-image evaluations.
 
