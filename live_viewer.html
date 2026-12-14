@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Affordance live</title>
+<style>
+  :root { --bg:#f7f7f8; --panel:#fff; --raise:#f3f4f6; --line:#e2e4e8; --text:#24262b; --muted:#6b7280; --accent:#f97316; color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  #top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px 20px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  h1 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: -.01em; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px; border-radius: 99px; background: var(--raise); font-size: 13px; color: var(--muted); }
+  .pill i { width: 8px; height: 8px; border-radius: 50%; background: #d97706; }
+  .pill.ok i { background: #159447; }
+  .tools { margin-left: auto; display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: 14px; }
+  button, select { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 13px; cursor: pointer; }
+  button:hover { border-color: #c5c9d0; }
+  button.go, button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #wait { display: flex; gap: 20px; align-items: center; margin: 18px 20px 0; padding: 16px 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+  #wait[hidden] { display: none; }
+  #wait img { width: 190px; height: 190px; background: #fff; border-radius: 8px; flex: none; }
+  #wait h2 { margin: 0 0 4px; font-size: 17px; }
+  #wait p { margin: 4px 0; color: var(--muted); }
+  #layout { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+  #models { display: flex; align-items: center; gap: 10px; padding: 16px 20px 0; }
+  #models label { color: var(--muted); font-size: 14px; }
+  #models select { min-width: 220px; }
+  #grid { padding: 16px 20px 20px; min-width: 0; }
+  .panel:not(.focus) { display: none; }
+  .panel .view { width: min(100%, calc((100vh - 240px) * var(--ar, 1.333))); margin: 0 auto; }
+  .panel .ctl { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); align-items: start; }
+  @media (max-width: 900px) { #models { flex-wrap: wrap; } #models select { width: 100%; max-width: 420px; } }
+  #empty { padding: 40px 20px; color: var(--muted); text-align: center; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; box-shadow: 0 1px 2px rgba(20,25,35,.04); }
+  .panel.off { opacity: .55; }
+  .ph { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  .ph h2 { margin: 0; font-size: 18px; font-weight: 650; }
+  .ph .sub { color: var(--muted); font-size: 13px; }
+  .ph .peak-key { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
+  .ph .peak-key i { width: 10px; height: 10px; border: 2px solid #fff; outline: 1px solid #444; border-radius: 50%; background: #fff; }
+  .ph .sp { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .ph label { display: flex; gap: 6px; align-items: center; color: var(--muted); font-size: 14px; }
+  .ph button { padding: 4px 10px; font-size: 13px; }
+  .view { position: relative; line-height: 0; background: #f0f1f3; }
+  .view canvas { display: block; width: 100%; height: auto; }
+  .view canvas.ov { position: absolute; inset: 0; height: 100%; pointer-events: none; }
+  .msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 20px; text-align: center; line-height: 1.4; color: #59616c; background: rgba(247,247,248,.88); }
+  .stats { display: flex; gap: 18px; align-items: baseline; padding: 10px 16px; color: var(--muted); font-size: 14px; border-bottom: 1px solid var(--line); }
+  .stats b { color: var(--text); font-size: 17px; font-variant-numeric: tabular-nums; }
+  .stats button { margin-left: auto; padding: 4px 10px; font-size: 13px; }
+  .ctl { padding: 14px 16px; display: grid; gap: 12px; }
+  .ctl form { display: flex; gap: 8px; }
+  .ctl input[type=text], .ctl select { font: inherit; font-size: 15px; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; }
+  .ctl input[type=text] { flex: 1; min-width: 0; }
+  .ctl label { display: grid; gap: 4px; color: var(--muted); font-size: 13px; }
+  .ctl label.row { display: flex; justify-content: space-between; align-items: center; }
+  .ctl output { color: var(--text); font-variant-numeric: tabular-nums; }
+  .ctl input[type=range] { width: 100%; accent-color: var(--accent); margin: 2px 0 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips button { padding: 5px 12px; font-size: 14px; border-radius: 99px; }
+  .note { color: var(--muted); font-size: 12px; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#101318; --panel:#181b20; --raise:#22262d; --line:#30353d; --text:#f1f2f4; --muted:#a0a6b0; --accent:#f97316; color-scheme: dark; }
+    .view { background:#0d0f12; }
+    .msg { color:#d2d5da; background:rgba(16,19,24,.88); }
+    button:hover { border-color:#505660; }
+  }
+</style>
+</head>
+<body>
+<div id="top">
+  <h1>Affordance live</h1>
+  <span id="cam" class="pill"><i></i><span>Phone not connected</span></span>
+  <div class="tools">
+    <button id="phone" type="button">Connect phone</button>
+    <button id="full" type="button">Fullscreen</button>
+  </div>
+</div>
+
+<section id="wait">
+  <img id="qr" alt="QR code" hidden>
+  <div>
+    <h2>Connect a phone camera</h2>
+    <p>Scan the QR code and allow camera access.</p>
+    <p id="qrnote"></p>
+  </div>
+</section>
+
+<div id="empty">Waiting for a model worker to finish loading…</div>
+<div id="layout"><div id="models"><label for="model-select">Model</label><select id="model-select" aria-label="Model"><option>Loading…</option></select></div><main id="grid"></main></div>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const PAL = ["#e63946","#1d78b5","#f4a261","#2a9d8f","#7c5ba6","#e9c46a","#4caf50","#d65db1","#696969","#009688"]
+  .map(h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)));
+const SUB = { uad: "Instruction-based heatmap", locate: "Affordance heatmap", ooal: "Affordance heatmap", affkernel: "Affordance classes" };
+const ramp = (v, x) => Math.max(0, Math.min(1, 1.5 - Math.abs(4 * v - x))) * 255;  // jet-like
+const HEAT = Array.from({ length: 256 }, (_, i) => {
+  const v = i / 255;
+  return [ramp(v, 3), ramp(v, 2), ramp(v, 1), Math.round(60 + 140 * v)];
+});
+const panels = {};
+let ws, haveCam = false, active = null, list = [];
+function renderModels() {
+  const box = $("#model-select"), previous = active;
+  box.innerHTML = "";
+  list.forEach(m => {
+    const option = document.createElement("option");
+    option.value = m.id;
+    option.textContent = `${m.label}${m.selected && !m.online ? " (starting...)" : ""}`;
+    box.appendChild(option);
+  });
+  box.onchange = () => select(box.value);
+  if (previous && list.some(m => m.id === previous)) box.value = previous;
+  else {
+    const selected = list.find(m => m.selected) || list.find(m => m.online) || list[0];
+    if (selected) select(selected.id);
+  }
+}
+function select(id) {  // only the selected model runs
+  if (!id) return;
+  active = id;
+  Object.values(panels).forEach(p => { p.el.classList.toggle("focus", p.id === id); p.cfg.enabled = p.id === id; });
+  $("#model-select").value = id;
+  const selectedPanel = panels[id], msg = $(".msg", selectedPanel.el);
+  if (selectedPanel.info.needs === "text" && !selectedPanel.cfg.task) msg.textContent = "Enter an instruction to show its heatmap.";
+  else if (!selectedPanel.online) msg.textContent = `Loading ${selectedPanel.label}. The camera connection stays active.`;
+  else msg.textContent = "Waiting for the next camera frame...";
+  msg.style.display = "flex";
+  send({ cfg: Object.fromEntries(Object.values(panels).map(p => [p.id, p.cfg])) });
+}
+const send = o => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); };
+const pushCfg = st => send({ cfg: { [st.id]: st.cfg } });
+
+function createPanel(m) {
+  const info = m.info || {}, classes = info.kind === "classes", needs = info.needs;
+  const st = { id: m.id, label: m.label, info, classes, online: m.online, last: 0, fps: 0, only: null, ckey: "",
+    cfg: { enabled: false, thr: classes ? 0.6 : 0.5,
+           task: needs === "choice" ? (info.options.includes("hold") ? "hold" : info.options[0]) : "" } };
+  const el = document.createElement("section");
+  el.className = "panel";
+  const opts = needs === "choice" ? info.options.map(o => `<option${o === st.cfg.task ? " selected" : ""}>${o}</option>`).join("") : "";
+  el.innerHTML = `
+    <div class="ph"><h2>${m.label}</h2><span class="sub">${SUB[m.id] || ""}</span>${classes ? "" : '<span class="peak-key"><i></i>Peak response</span>'}</div>
+    <div class="view"><canvas class="base" width="4" height="3"></canvas><canvas class="ov"></canvas>
+      <div class="msg">${needs === "text" ? "Enter an instruction to show its heatmap." : "Waiting for the phone camera…"}</div></div>
+    <div class="stats"><span>Latency <b data-ms>—</b> ms</span><span>FPS <b data-fps>—</b></span>
+      <button type="button" data-snap>Save image</button></div>
+    <div class="ctl">
+      ${needs === "text" ? `<form data-f><input type="text" data-task placeholder="Describe an action" autocomplete="off" aria-label="Instruction"><button class="go">Show</button></form>` : ""}
+      ${needs === "choice" ? `<label>Affordance<select data-task>${opts}</select></label>` : ""}
+      ${classes ? `<div class="chips" data-cls></div>` : ""}
+      <label class="row"><span>Threshold</span><output data-thrv>${st.cfg.thr.toFixed(2)}</output></label>
+      <input type="range" data-thr min="0" max="1" step="0.01" value="${st.cfg.thr}" aria-label="Threshold">
+    </div>`;
+  $("#grid").appendChild(el);
+  st.el = el; panels[m.id] = st;
+  const q = s => $(s, el);
+  q("[data-thr]").oninput = e => { st.cfg.thr = +e.target.value; q("[data-thrv]").textContent = st.cfg.thr.toFixed(2); pushCfg(st); };
+  if (needs === "choice") q("[data-task]").onchange = e => { st.cfg.task = e.target.value; pushCfg(st); };
+  if (needs === "text") {
+    q("[data-f]").onsubmit = e => { e.preventDefault(); setTask(st, q("[data-task]").value); };
+  }
+  if (classes) renderClasses(st, []);
+  q("[data-snap]").onclick = () => {
+    const b = q(".base"), c = document.createElement("canvas"); c.width = b.width; c.height = b.height;
+    const x = c.getContext("2d"); x.drawImage(b, 0, 0); x.drawImage(q(".ov"), 0, 0, c.width, c.height);
+    const a = document.createElement("a"); a.download = `${m.id}_${(st.cfg.task || "classes").replace(/\W+/g, "_")}_${Date.now()}.png`; a.href = c.toDataURL("image/png"); a.click();
+  };
+  pushCfg(st);
+}
+
+function setTask(st, t) {
+  st.cfg.task = t.trim(); pushCfg(st);
+  $(".msg", st.el).textContent = st.cfg.task ? "Waiting for the phone camera…" : "Enter an instruction to show its heatmap.";
+  $(".msg", st.el).style.display = "flex";
+}
+
+function renderClasses(st, ids) {
+  const key = ids.join(",") + "|" + st.only;
+  if (key === st.ckey) return;
+  st.ckey = key;
+  const box = $("[data-cls]", st.el); box.innerHTML = "";
+  const names = st.info.class_names || [];
+  const add = (label, id, color) => {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = label;
+    if (color) b.style.borderLeft = `7px solid rgb(${color})`;
+    b.setAttribute("aria-pressed", st.only === id);
+    b.onclick = () => { st.only = id; st.ckey = ""; renderClasses(st, ids); };
+    box.appendChild(b);
+  };
+  add("All detected", null);
+  ids.forEach(id => add(names[id - 1] || ("class " + id), id, PAL[(id - 1) % PAL.length]));
+  if (!ids.length) { const s = document.createElement("span"); s.className = "note"; s.textContent = "Nothing detected above the threshold."; box.appendChild(s); }
+}
+
+async function onResult(buf, head, at) {
+  const st = panels[head.model]; if (!st) return;
+  const msg = $(".msg", st.el);
+  if (head.error) { msg.textContent = head.error; msg.style.display = "flex"; return; }
+  msg.style.display = "none";
+  const fb = await createImageBitmap(new Blob([buf.slice(at, at + head.frame_len)], { type: "image/jpeg" }));
+  const base = $(".base", st.el);
+  if (base.width !== fb.width || base.height !== fb.height) { base.width = fb.width; base.height = fb.height; }
+  base.getContext("2d").drawImage(fb, 0, 0);
+  $(".view", st.el).style.setProperty("--ar", fb.width / fb.height);
+  const bmp = await createImageBitmap(new Blob([buf.slice(at + head.frame_len)], { type: "image/png" }), { colorSpaceConversion: "none" });
+  const hc = document.createElement("canvas"), hx = hc.getContext("2d");
+  hc.width = bmp.width; hc.height = bmp.height; hx.drawImage(bmp, 0, 0);
+  const img = hx.getImageData(0, 0, hc.width, hc.height), d = img.data, thr = st.cfg.thr;
+  for (let i = 0; i < d.length; i += 4) {
+    const g = d[i];
+    if (st.classes) {
+      if (!g || (st.only !== null && g !== st.only)) { d[i + 3] = 0; continue; }
+      const c = PAL[(g - 1) % PAL.length]; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 150; continue;
+    }
+    const v = g / 255;
+    if (v < thr) { d[i + 3] = 0; continue; }
+    const color = HEAT[g];
+    d[i] = color[0]; d[i + 1] = color[1]; d[i + 2] = color[2]; d[i + 3] = color[3];
+  }
+  const ov = $(".ov", st.el), ox = ov.getContext("2d");
+  ov.width = hc.width; ov.height = hc.height; ox.putImageData(img, 0, 0);
+
+  // AffKernel sends detector boxes as original-image pixel coordinates:
+  // [x1, y1, x2, y2]. Draw them over the affordance mask in the same canvas.
+  // This is intentionally client-side: the worker's JPEG + mask wire protocol
+  // remains unchanged and no extra image encode/decode is needed.
+  if (st.id === "affkernel" && Array.isArray(head.boxes)) {
+    const colors = ["#ff3b30", "#00d084", "#00a8ff", "#ffd60a", "#bf5af2", "#ff9f0a"];
+    const lineWidth = Math.max(2, Math.round(Math.min(hc.width, hc.height) / 240));
+    ox.save();
+    ox.lineWidth = lineWidth;
+    ox.font = `600 ${Math.max(13, Math.round(Math.min(hc.width, hc.height) / 38))}px system-ui, sans-serif`;
+    ox.textBaseline = "top";
+    for (const box of head.boxes) {
+      const coords = box && (box.box_xyxy || box.box);
+      if (!Array.isArray(coords) || coords.length !== 4) continue;
+      const x1 = Number(coords[0]), y1 = Number(coords[1]);
+      const x2 = Number(coords[2]), y2 = Number(coords[3]);
+      if (![x1, y1, x2, y2].every(Number.isFinite)) continue;
+      const left = Math.max(0, Math.min(hc.width - 1, x1));
+      const top = Math.max(0, Math.min(hc.height - 1, y1));
+      const right = Math.max(0, Math.min(hc.width, x2));
+      const bottom = Math.max(0, Math.min(hc.height, y2));
+      const bw = right - left, bh = bottom - top;
+      if (bw < 2 || bh < 2) continue;
+      const classId = Number(box.class_id ?? box.label ?? 0);
+      const color = colors[Math.abs(Number.isFinite(classId) ? classId : 0) % colors.length];
+      ox.strokeStyle = color;
+      ox.strokeRect(left, top, bw, bh);
+      const name = box.label_name || (box.label !== undefined ? `class ${box.label}` : "object");
+      const score = Number(box.score);
+      const caption = `${name}${Number.isFinite(score) ? ` ${(score * 100).toFixed(0)}%` : ""}`;
+      const pad = 4;
+      const textWidth = ox.measureText(caption).width;
+      const labelHeight = Math.max(19, Math.round(lineWidth * 7));
+      const labelTop = Math.max(0, top - labelHeight);
+      ox.fillStyle = color;
+      ox.fillRect(left, labelTop, textWidth + pad * 2, labelHeight);
+      ox.fillStyle = "#111";
+      ox.fillText(caption, left + pad, labelTop + Math.max(1, (labelHeight - parseInt(ox.font, 10)) / 2));
+    }
+    ox.restore();
+  }
+  if (st.classes) renderClasses(st, head.class_ids || []);
+  const now = performance.now();
+  st.fps = st.fps ? 0.8 * st.fps + 0.2 * (1000 / (now - st.last)) : 1; st.last = now;
+  const latency = $("[data-ms]", st.el);
+  latency.textContent = Math.round(head.ms);
+  latency.title = [
+    `Decode: ${Number(head.decode_ms || 0).toFixed(1)} ms`,
+    `Inference: ${Number(head.inference_ms || 0).toFixed(1)} ms`,
+    `Postprocess: ${Number(head.post_ms || 0).toFixed(1)} ms`,
+    `PNG encode: ${Number(head.encode_ms || 0).toFixed(1)} ms`,
+  ].join(" | ");
+  $("[data-fps]", st.el).textContent = st.fps.toFixed(1);
+}
+
+function setCam(on) {
+  haveCam = on;
+  $("#cam").classList.toggle("ok", on); $("#cam span").textContent = on ? "Phone connected" : "Phone not connected";
+  $("#wait").hidden = on;
+}
+function refreshPhoneQr() {
+  fetch("/api/info", { cache: "no-store" }).then(r => r.json()).then(i => {
+    const secure = typeof i.camera_url === "string" && i.camera_url.startsWith("https://");
+    $("#qr").hidden = !secure;
+    $("#qrnote").textContent = secure ? "" : "Secure camera tunnel unavailable. Restart the demo to try again.";
+    if (secure) $("#qr").src = "/qr.png?u=" + encodeURIComponent(i.camera_url) + "&t=" + Date.now();
+  }).catch(() => {
+    $("#qr").hidden = true;
+    $("#qrnote").textContent = "Could not load the camera QR code. Restart the demo to try again.";
+  });
+}
+function connect() {
+  ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws?role=viewer");
+  ws.binaryType = "arraybuffer";
+  ws.onopen = () => {
+    refreshPhoneQr();
+    send({ size: 960, cfg: Object.fromEntries(Object.values(panels).map(p => [p.id, p.cfg])) });
+  };
+  ws.onclose = () => setTimeout(connect, 1000);
+  ws.onmessage = ev => {
+    if (typeof ev.data === "string") { const d = JSON.parse(ev.data); if ("camera" in d) setCam(d.camera); return; }
+    const n = new DataView(ev.data).getUint32(0);
+    onResult(ev.data, JSON.parse(new TextDecoder().decode(new Uint8Array(ev.data, 4, n))), 4 + n);
+  };
+}
+async function loadModels() {
+  let models = [];
+  try { models = await (await fetch("/api/models")).json(); } catch (e) {}
+  list = models;
+  models.forEach(m => { if (m.available !== false && !panels[m.id]) createPanel(m); if (panels[m.id]) { panels[m.id].online = m.online; panels[m.id].el.classList.toggle("off", !m.online && m.id !== active); } });
+  renderModels();
+  $("#empty").style.display = Object.keys(panels).length ? "none" : "block";
+}
+
+$("#phone").onclick = () => { $("#wait").hidden = !$("#wait").hidden; };
+$("#full").onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); };
+$("#qr").onload = () => { $("#qrnote").textContent = ""; };
+$("#qr").onerror = () => { $("#qrnote").textContent = "QR unavailable. Open the camera link on your phone."; };
+connect(); loadModels(); setInterval(loadModels, 3000);
+</script>
+</body>
+</html>

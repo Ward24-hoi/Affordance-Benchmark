@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Camera</title>
+<style>
+  :root { color-scheme: light; }
+  html, body { margin: 0; height: 100%; background: #f7f7f8; color: #24262b; font: 16px/1.4 system-ui, -apple-system, sans-serif; }
+  body { display: flex; flex-direction: column; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+  video { flex: 1; min-height: 0; width: 100%; object-fit: cover; background: #000; }
+  .bar { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: #fff; border-top: 1px solid #e2e4e8; }
+  #st { flex: 1; color: #6b7280; font-size: 15px; }
+  #st b { color: #159447; font-weight: 600; }
+  button { font: inherit; color: #24262b; background: #fff; border: 1px solid #e2e4e8; border-radius: 8px; padding: 10px 14px; }
+  @media (prefers-color-scheme: dark) {
+    :root { color-scheme: dark; }
+    html, body { background:#101318; color:#f1f2f4; }
+    .bar { background:#181b20; border-color:#30353d; }
+    #st { color:#a0a6b0; }
+    button { color:#f1f2f4; background:#22262d; border-color:#30353d; }
+  }
+</style>
+</head>
+<body>
+<video id="v" playsinline muted autoplay></video>
+<div class="bar"><div id="st">Connecting…</div><button id="flip" type="button">Switch camera</button></div>
+<script>
+const $ = id => document.getElementById(id);
+const cap = document.createElement("canvas"), cx = cap.getContext("2d");
+let ws, size = 960, busy = false, last = 0, sent = 0, t0 = performance.now(), facing = "environment", fps = 0;
+
+async function startCamera() {
+  if (!window.isSecureContext || !navigator.mediaDevices) {
+    $("st").textContent = "Not secure: open the https:// link from the QR code (the tunnel), not an http:// address.";
+    return;
+  }
+  try {
+    if (v.srcObject) v.srcObject.getTracks().forEach(t => t.stop());
+    v.srcObject = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing }, width: { ideal: 1280 } }, audio: false });
+    await v.play();
+    if (navigator.wakeLock) navigator.wakeLock.request("screen").catch(() => {});
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      $("st").innerHTML = "<b>Streaming</b> to the laptop";
+    } else {
+      connect();
+    }
+  } catch (e) {
+    const why = { NotAllowedError: "Camera blocked: allow camera access for this site in the browser settings, then reload.",
+                  NotFoundError: "No camera found on this device.", NotReadableError: "The camera is in use by another app." };
+    $("st").textContent = why[e.name] || ("Camera error: " + e.name + " " + e.message);
+    if (ws) ws.close();
+  }
+}
+$("flip").onclick = () => { facing = facing === "environment" ? "user" : "environment"; startCamera(); };
+
+function connect() {
+  ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws?role=camera");
+  ws.onopen = () => { busy = false; $("st").innerHTML = "<b>Streaming</b> to the laptop"; };
+  ws.onclose = () => { busy = false; $("st").textContent = "Reconnecting…"; setTimeout(connect, 1000); };
+  ws.onmessage = ev => {
+    if (ev.data === "ack") { busy = false; sent++; return; }
+    try { const d = JSON.parse(ev.data); if (d.size) size = d.size; } catch (e) {}
+  };
+}
+
+function loop(now) {
+  // Latest-frame handling on the server avoids a queue; allow up to 30 fps
+  // instead of imposing the old 10 fps ceiling on fast models.
+  if (ws && ws.readyState === 1 && !busy && v.videoWidth && now - last >= 33) {
+    last = now; busy = true;
+    const s = size / Math.max(v.videoWidth, v.videoHeight);
+    cap.width = Math.round(v.videoWidth * s); cap.height = Math.round(v.videoHeight * s);
+    cx.drawImage(v, 0, 0, cap.width, cap.height);
+    cap.toBlob(b => b.arrayBuffer().then(buf => { if (ws.readyState === 1) ws.send(buf); else busy = false; }), "image/jpeg", 0.90);
+    setTimeout(() => { busy = false; }, 3000);  // never stall if an ack is lost
+  }
+  requestAnimationFrame(loop);
+}
+const v = $("v");
+startCamera(); requestAnimationFrame(loop);
+</script>
+</body>
+</html>
