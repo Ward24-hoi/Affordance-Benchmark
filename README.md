@@ -97,6 +97,6 @@ Generalization was assessed with paired samples:
 
 ### Robustness
 
-![Relative performance of the six affordance models under blur, brightness, occlusion and scale perturbations](figures/robustness.png)
+![Relative performance of the six affordance models under blur, brightness, occlusion and scale perturbations](robustness.png)
 
 *Relative performance trajectories of all six affordance models. 100% is the unperturbed condition. AffKernel, AffordanceNet and Afford-X use IoU; LOCATE, OOAL and UAD use SIM, so compare trends rather than absolute values across metrics.*
