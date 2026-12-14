@@ -70,7 +70,7 @@ Besides the offline benchmark, the repository includes a live demo and an orches
 - **Live demo:** the dashboard has a Live demo tab. It shows a QR code so the demo can be opened on a phone, where the camera stream is sent to the selected model worker and the predicted affordances are shown in real time.
 - **Orchestrator:** the job manager schedules and tracks the benchmark runs and live sessions, and the launcher starts the model workers, the gateway and the public tunnel.
 
-![Live demo of the affordance benchmark dashboard](live_demo.png)
+![Live demo of the affordance benchmark dashboard](Screenshot 2026-12-14 180324.png)
 
 *Live demo in the Gradio dashboard.*
 
