@@ -74,6 +74,13 @@ Besides the offline benchmark, the repository includes a live demo and an orches
 
 *Live demo in the Gradio dashboard.*
 
+### Demo videos
+
+- [AffKernel](https://youtu.be/D61JEd0EQak)
+- [LOCATE](https://www.youtube.com/watch?v=2xfs7l2EM8A)
+- [UAD](https://www.youtube.com/watch?v=XHIHNypQq0M)
+- [OOAL](https://youtu.be/n1PXpwR7x8U)
+
 | File | Role |
 |---|---|
 | `live_start.py` | Launcher: starts the model workers, the cloudflared tunnel and the gateway |
