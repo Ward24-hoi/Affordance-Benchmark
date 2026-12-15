@@ -140,7 +140,7 @@ Besides the offline benchmark, the repository includes a live demo and an orches
 *Relative performance trajectories of all six affordance models. 100% is the unperturbed condition. AffKernel, AffordanceNet and Afford-X use IoU; LOCATE, OOAL and UAD use SIM, so compare trends rather than absolute values across metrics.*
 
 ### Models
-An interactive overview of the model pipelines is available at [affordance_pipelines](https://jolly-dieffenbachia-ddbf80.netlify.app/) ([source](https://github.com/Ward24-hoi/Affordance-Benchmark/blob/main/affordance_pipelines.html)).
+An interactive overview of the model pipelines is available at [affordance_pipelines](https://jolly-dieffenbachia-ddbf80.netlify.app) ([source](https://github.com/Ward24-hoi/Affordance-Benchmark/blob/main/affordance_pipelines.html)).
 
 ## License
 
