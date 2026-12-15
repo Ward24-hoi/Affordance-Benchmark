@@ -26,7 +26,7 @@ Reproducibility, efficiency and robustness benchmark for six visual affordance m
 
 ## Evaluation protocol
 
-Each model was reproduced with its official implementation, configuration, pretrained checkpoint and dataset protocol. A dedicated worker per model standardized model loading, inference, evaluation, runtime measurement, logging, result storage and visualization.
+Each model was reproduced with its official implementation, configuration, pretrained checkpoint and dataset protocol. A dedicated worker per model standardized model loading, inference, evaluation, logging, result storage and visualization. The runtime measurements were performed with a seperate profiling script.
 
 ### Reproduction fidelity
 
