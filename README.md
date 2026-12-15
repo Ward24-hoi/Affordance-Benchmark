@@ -93,7 +93,7 @@ Besides the offline benchmark, the repository includes a live demo and an orches
 | AffKernel | Test (2,651) | Fβ (β² = 1.0) | 0.8685 | 0.8663 | -0.3 |
 | AffKernel | Test (2,651) | Fβ (β² = 0.3) | 0.8582 | 0.8585 | 0.0 |
 | AffordanceNet | Test (14,020) | mIoU | 0.633 | 0.633 | 0.0 |
-| AffordanceNet | Test (14,020) | Fβ | Not reported | 0.698 | – |
+| AffordanceNet | Test (14,020) | Fβ | 0.698 | 0.698 | 0.0 |
 | LOCATE | Seen (1,675) | KLD ↓ | 1.226 | 1.226 | 0.0 |
 | LOCATE | Seen (1,675) | SIM ↑ | 0.401 | 0.401 | 0.0 |
 | LOCATE | Seen (1,675) | NSS ↑ | 1.177 | 1.177 | 0.0 |
