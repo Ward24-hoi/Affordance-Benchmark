@@ -135,11 +135,11 @@ Besides the offline benchmark, the repository includes a live demo and an orches
 
 ### Robustness
 
-![Relative performance of the six affordance models under blur, brightness, occlusion and scale perturbations](Combined_relative.png)
+![Relative performance of the six affordance models under blur, brightness, occlusion and scale perturbations](Combined_relative_updated.png)
 
 *Relative performance trajectories of all six affordance models. 100% is the unperturbed condition. AffKernel, AffordanceNet and Afford-X use IoU; LOCATE, OOAL and UAD use SIM, so compare trends rather than absolute values across metrics.*
 
-![Absolute performance of the six affordance models under blur, brightness, occlusion and scale perturbations](Combined_absolute.png)
+![Absolute performance of the six affordance models under blur, brightness, occlusion and scale perturbations](Combined_absolute_updated.png)
 *Absolute performance trajectories of all six affordance models. AffKernel, AffordanceNet and Afford-X use IoU; LOCATE, OOAL and UAD use SIM.*
 
 ### Models
